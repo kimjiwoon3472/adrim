@@ -1,7 +1,7 @@
 # 원본 데이터에서 '뜻으로 봤을 때 쓰면 안 되는 열'을 빼고 새 CSV 파일로 저장하는 코드입니다.
 #
 # 실행 방법 (ADRIM 폴더에서):
-#   python3 drop_columns.py
+#   python3 preprocessing/drop_columns.py
 #
 # 입력: data/original/kyrbs2025.sas7bdat  (원본, 절대 수정하지 않음)
 # 출력: data/kyrbs2025_dropped.csv
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
-BASE = Path(__file__).parent
+BASE = Path(__file__).parent.parent  # 이 파일은 preprocessing 폴더 안에 있으므로 한 단계 위(ADRIM 폴더)가 기준
 SRC = BASE / "data" / "original" / "kyrbs2025.sas7bdat"
 DST = BASE / "data" / "kyrbs2025_dropped.csv"
 
