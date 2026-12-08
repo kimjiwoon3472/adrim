@@ -1,7 +1,7 @@
 # 데이터를 Train / Valid / Test 세 묶음으로 나누는 코드입니다. (70% / 15% / 15%)
 #
 # 실행 방법 (ADRIM 폴더에서, drop_columns.py 를 먼저 실행한 뒤):
-#   python3 split_data.py
+#   python3 preprocessing/split_data.py
 #
 # 입력: data/kyrbs2025_dropped.csv
 # 출력: data/train.csv, data/valid.csv, data/test.csv
@@ -18,7 +18,7 @@ from pathlib import Path
 import pandas as pd
 from sklearn.model_selection import train_test_split
 
-BASE = Path(__file__).parent
+BASE = Path(__file__).parent.parent  # 이 파일은 preprocessing 폴더 안에 있으므로 한 단계 위(ADRIM 폴더)가 기준
 SRC = BASE / "data" / "kyrbs2025_dropped.csv"
 OUT_DIR = BASE / "data"
 

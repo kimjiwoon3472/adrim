@@ -1,0 +1,96 @@
+# ADRIM — 청소년 우울감 위험군 선별 모델
+
+**ADRIM**: Adolescent Depressive Risk Identification Model
+
+> 학교 상담 교사가 한 학기에 전교생의 10%만 우선 상담할 수 있을 때, 수면·스트레스·학업·생활 습관 설문 응답으로 우울감 위험이 높은 학생을 누구부터 만나야 할까?
+
+- **유형:** 분류 (위험군 / 비위험군)
+- **결정하는 사람:** 학교 상담 교사
+- **정답 열:** `M_SAD` — "최근 12개월 동안, 2주 내내 일상생활을 중단할 정도로 슬프거나 절망감을 느낀 적이 있었습니까?" (2 = 있다 → 위험군)
+- **한계:** 우울증 '진단'이 아니라 본인 응답을 바탕으로 한 '우울감 위험군' 선별입니다.
+
+자세한 내용: [주제 카드](docs/cards/주제_카드.md) · [데이터 카드](docs/cards/데이터_카드.md) · [AI 사용 기록](docs/ai_log.md)
+
+## 폴더 구조
+
+```
+ADRIM/
+├── README.md
+├── CLAUDE.md                  # Claude Code 작업 규칙
+├── preprocessing/
+│   ├── drop_columns.py        # 1단계: 쓰면 안 되는 열 11개 제거
+│   └── split_data.py          # 2단계: Train/Valid/Test 70/15/15 층화 분할
+├── graphs/
+│   ├── eda_graphs.py          # 3단계: 탐색 그래프 2개 그리기
+│   ├── eda1_target_ratio.png
+│   └── eda2_stress_vs_risk.png
+├── docs/
+│   ├── ai_log.md              # AI 요청·예상·결과 기록
+│   └── cards/                 # 주제 카드, 데이터 카드
+└── data/                      # ⚠️ GitHub에 없음 (.gitignore) - 아래 '데이터 준비' 참고
+```
+
+## 실행 환경
+
+| 항목 | 버전 |
+|---|---|
+| Python | 3.11.9 |
+| pandas | 3.1.1 |
+| scikit-learn | 1.9.1 |
+| matplotlib | 3.11.2 |
+
+그래프의 한글은 AppleGothic(맥) → 맑은 고딕(윈도우) → 나눔고딕 순서로, 컴퓨터에 설치된 글꼴을 씁니다.
+
+## 데이터 준비
+
+원시자료는 질병관리청 소유이고 이용 신청 후 받는 자료라서 저장소에 넣지 않았습니다. 직접 받아서 넣어 주세요.
+
+1. [청소년건강행태조사 원시자료 페이지](https://www.kdca.go.kr/yhs/yhshmpg/result/yhsresult/rawDtaList.do)에서 **2025년(제21차) SAS 파일**을 받습니다. (회원가입·이용 신청 필요)
+2. 압축을 풀어 `kyrbs2025.sas7bdat` 파일을 아래 위치에 넣습니다.
+
+```
+ADRIM/data/original/kyrbs2025.sas7bdat
+```
+
+## 실행 순서
+
+ADRIM 폴더에서 차례대로 실행합니다.
+
+```bash
+python3 preprocessing/drop_columns.py
+```
+
+```bash
+python3 preprocessing/split_data.py
+```
+
+```bash
+python3 graphs/eda_graphs.py
+```
+
+## 실행하면 나와야 하는 숫자 (재현 확인용)
+
+| 단계 | 확인할 숫자 |
+|---|---|
+| `drop_columns.py` | 원본 54,170행 × 147열 → **54,170행 × 136열** |
+| `split_data.py` | Train **37,918명** / Valid **8,126명** / Test **8,126명**, 위험군 비율 25.66% / 25.61% / 25.60% |
+| `eda_graphs.py` | Train 위험군 **9,728명 (25.7%)**, 스트레스 단계별 위험군 비율 6.9% / 8.1% / 16.5% / 35.7% / 59.7% |
+
+`random_state=42`로 고정되어 있어서 몇 번을 실행해도 같은 숫자가 나와야 합니다.
+
+## 지켜야 할 규칙
+
+- `data/test.csv`는 **최종 판정 때 단 한 번만** 읽습니다. 그 전에는 어떤 코드에서도 읽지 않습니다.
+- 전처리 기준값(중앙값 등)은 **Train에서만** 구하고, 전처리는 Pipeline으로 묶습니다.
+- 탐색 그래프와 누수 검사도 Train 데이터로만 합니다.
+
+## 진행 상황
+
+| 차시 | 내용 | 상태 |
+|---|---|---|
+| 1차시 | 문제 정의 (주제 카드, CLAUDE.md) | ✅ |
+| 2차시 | 열 제거, 데이터 분할, 탐색 그래프 2개, 데이터 카드 | ✅ 진행 / 결측·이상치 처리(Pipeline) 남음 |
+| 3차시 | 기준선 2개 + 모델 4개 이상 비교 (`scoreboard.csv`) | ⬜ |
+| 4차시 | 과적합 실험, 지표·임계값, 특성 중요도 | ⬜ |
+| 5차시 | 최종 판정 (Test 1회), 보고서 초안 | ⬜ |
+| 6차시 | 교차 재현, 발표 | ⬜ |
