@@ -17,9 +17,11 @@
 ADRIM/
 ├── README.md
 ├── CLAUDE.md                  # Claude Code 작업 규칙
+├── requirements.txt           # 필요한 라이브러리와 버전
 ├── preprocessing/
 │   ├── drop_columns.py        # 1단계: 쓰면 안 되는 열 11개 제거
-│   └── split_data.py          # 2단계: Train/Valid/Test 70/15/15 층화 분할
+│   ├── split_data.py          # 2단계: Train/Valid/Test 70/15/15 층화 분할
+│   └── pipeline.py            # 전처리 Pipeline (빈칸·9999·8888·수면 시각 처리)
 ├── graphs/
 │   ├── eda_graphs.py          # 3단계: 탐색 그래프 2개 그리기
 │   ├── eda1_target_ratio.png
@@ -35,9 +37,16 @@ ADRIM/
 | 항목 | 버전 |
 |---|---|
 | Python | 3.11.9 |
+| numpy | 2.4.6 |
 | pandas | 3.1.1 |
 | scikit-learn | 1.9.1 |
 | matplotlib | 3.11.2 |
+
+라이브러리는 한 번에 설치할 수 있습니다.
+
+```bash
+pip install -r requirements.txt
+```
 
 그래프의 한글은 AppleGothic(맥) → 맑은 고딕(윈도우) → 나눔고딕 순서로, 컴퓨터에 설치된 글꼴을 씁니다.
 
@@ -68,6 +77,12 @@ python3 preprocessing/split_data.py
 python3 graphs/eda_graphs.py
 ```
 
+```bash
+python3 preprocessing/pipeline.py
+```
+
+`pipeline.py`는 파일을 만들지 않고, Train으로 전처리기를 학습한 뒤 Valid에 적용해서 검사만 합니다. 모델 코드에서 가져다 씁니다.
+
 ## 실행하면 나와야 하는 숫자 (재현 확인용)
 
 | 단계 | 확인할 숫자 |
@@ -75,6 +90,7 @@ python3 graphs/eda_graphs.py
 | `drop_columns.py` | 원본 54,170행 × 147열 → **54,170행 × 136열** |
 | `split_data.py` | Train **37,918명** / Valid **8,126명** / Test **8,126명**, 위험군 비율 25.66% / 25.61% / 25.60% |
 | `eda_graphs.py` | Train 위험군 **9,728명 (25.7%)**, 스트레스 단계별 위험군 비율 6.9% / 8.1% / 16.5% / 35.7% / 59.7% |
+| `pipeline.py` | 입력 135열 → 전처리 후 **249열**, Train·Valid 남은 빈칸 0개, 남은 9999·8888 0개 |
 
 `random_state=42`로 고정되어 있어서 몇 번을 실행해도 같은 숫자가 나와야 합니다.
 
@@ -89,7 +105,7 @@ python3 graphs/eda_graphs.py
 | 차시 | 내용 | 상태 |
 |---|---|---|
 | 1차시 | 문제 정의 (주제 카드, CLAUDE.md) | ✅ |
-| 2차시 | 열 제거, 데이터 분할, 탐색 그래프 2개, 데이터 카드 | ✅ 진행 / 결측·이상치 처리(Pipeline) 남음 |
+| 2차시 | 열 제거, 데이터 분할, 탐색 그래프 2개, 전처리 Pipeline, 데이터 카드 | ✅ |
 | 3차시 | 기준선 2개 + 모델 4개 이상 비교 (`scoreboard.csv`) | ⬜ |
 | 4차시 | 과적합 실험, 지표·임계값, 특성 중요도 | ⬜ |
 | 5차시 | 최종 판정 (Test 1회), 보고서 초안 | ⬜ |

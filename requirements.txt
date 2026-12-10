@@ -1,0 +1,6 @@
+# ADRIM 실행에 필요한 라이브러리 (Python 3.11.9에서 확인한 버전)
+# 설치: pip install -r requirements.txt
+numpy==2.4.6
+pandas==3.1.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
