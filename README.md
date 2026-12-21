@@ -21,7 +21,8 @@ ADRIM/
 ├── preprocessing/
 │   ├── drop_columns.py        # 1단계: 쓰면 안 되는 열 11개 제거
 │   ├── split_data.py          # 2단계: Train/Valid/Test 70/15/15 층화 분할
-│   └── pipeline.py            # 전처리 Pipeline (빈칸·9999·8888·수면 시각 처리)
+│   ├── pipeline.py            # 전처리 Pipeline (빈칸·9999·8888·수면 시각 처리)
+│   └── leak_check.py          # 누수 검사: 열 하나씩 Recall@10% (Train)
 ├── models/
 │   └── compare_models.py      # 3차시: 기준선 2개 + 모델 5개를 Valid로 채점
 ├── scoreboard.csv             # 모델 순위표 (Recall@10%)
@@ -86,6 +87,10 @@ python3 preprocessing/pipeline.py
 ```
 
 ```bash
+python3 preprocessing/leak_check.py
+```
+
+```bash
 python3 models/compare_models.py
 ```
 
@@ -99,6 +104,7 @@ python3 models/compare_models.py
 | `split_data.py` | Train **37,918명** / Valid **8,126명** / Test **8,126명**, 위험군 비율 25.66% / 25.61% / 25.60% |
 | `eda_graphs.py` | Train 위험군 **9,728명 (25.7%)**, 스트레스 단계별 위험군 비율 6.9% / 8.1% / 16.5% / 35.7% / 59.7% |
 | `compare_models.py` | Valid Recall@10%: 로지스틱 회귀 **0.2633** / 랜덤 포레스트 0.2480 / XGBoost 0.2480 / 사람 규칙 0.2326 / KNN 0.1778 / 결정 트리 0.1557 / 무작위 0.0951 |
+| `leak_check.py` | Train에서 열 하나만 쓴 Recall@10% 최고값 `M_STR` **0.2323** |
 | `pipeline.py` | 입력 135열 → 전처리 후 **249열**, Train·Valid 남은 빈칸 0개, 남은 9999·8888 0개 |
 
 `random_state=42`로 고정되어 있어서 몇 번을 실행해도 같은 숫자가 나와야 합니다.
