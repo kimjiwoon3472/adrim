@@ -9,7 +9,7 @@
 - **정답 열:** `M_SAD` — "최근 12개월 동안, 2주 내내 일상생활을 중단할 정도로 슬프거나 절망감을 느낀 적이 있었습니까?" (2 = 있다 → 위험군)
 - **한계:** 우울증 '진단'이 아니라 본인 응답을 바탕으로 한 '우울감 위험군' 선별입니다.
 
-자세한 내용: [주제 카드](docs/cards/주제_카드.md) · [데이터 카드](docs/cards/데이터_카드.md) · [사람 규칙](docs/cards/사람_규칙.md) · [AI 사용 기록](docs/ai_log.md)
+자세한 내용: [주제 카드](docs/cards/주제_카드.md) · [데이터 카드](docs/cards/데이터_카드.md) · [사람 규칙](docs/cards/사람_규칙.md) · [최종 모델](docs/cards/최종_모델.md) · [AI 사용 기록](docs/ai_log.md)
 
 ## 폴더 구조
 
@@ -24,15 +24,19 @@ ADRIM/
 │   ├── pipeline.py            # 전처리 Pipeline (빈칸·9999·8888·수면 시각 처리)
 │   └── leak_check.py          # 누수 검사: 열 하나씩 Recall@10% (Train)
 ├── models/
-│   └── compare_models.py      # 3차시: 기준선 2개 + 모델 5개를 Valid로 채점
+│   ├── compare_models.py      # 3차시: 기준선 2개 + 모델 5개를 Valid로 채점
+│   ├── overfit_tree_depth.py  # 4차시: 결정 트리 깊이별 과적합 실험
+│   ├── threshold_shift.py     # 4차시: 상담 인원(5~30%)별 재현율·정밀도
+│   └── feature_importance.py  # 4차시: 최종 모델(로지스틱 회귀) 특성 중요도
 ├── scoreboard.csv             # 모델 순위표 (Recall@10%)
 ├── graphs/
 │   ├── eda_graphs.py          # 3단계: 탐색 그래프 2개 그리기
 │   ├── eda1_target_ratio.png
-│   └── eda2_stress_vs_risk.png
+│   ├── eda2_stress_vs_risk.png
+│   └── overfit_tree_depth.png # 과적합 그래프
 ├── docs/
 │   ├── ai_log.md              # AI 요청·예상·결과 기록
-│   └── cards/                 # 주제 카드, 데이터 카드, 사람 규칙
+│   └── cards/                 # 주제 카드, 데이터 카드, 사람 규칙, 최종 모델
 └── data/                      # ⚠️ GitHub에 없음 (.gitignore) - 아래 '데이터 준비' 참고
 ```
 
@@ -94,6 +98,20 @@ python3 preprocessing/leak_check.py
 python3 models/compare_models.py
 ```
 
+```bash
+python3 models/overfit_tree_depth.py
+```
+
+```bash
+python3 models/threshold_shift.py
+```
+
+```bash
+python3 models/feature_importance.py
+```
+
+`feature_importance.py`는 값을 여러 번 섞어 보느라 약 2분 걸립니다.
+
 `pipeline.py`는 파일을 만들지 않고, Train으로 전처리기를 학습한 뒤 Valid에 적용해서 검사만 합니다. 모델 코드에서 가져다 씁니다.
 
 ## 실행하면 나와야 하는 숫자 (재현 확인용)
@@ -105,6 +123,9 @@ python3 models/compare_models.py
 | `eda_graphs.py` | Train 위험군 **9,728명 (25.7%)**, 스트레스 단계별 위험군 비율 6.9% / 8.1% / 16.5% / 35.7% / 59.7% |
 | `compare_models.py` | Valid Recall@10%: 로지스틱 회귀 **0.2633** / 랜덤 포레스트 0.2480 / XGBoost 0.2480 / 사람 규칙 0.2326 / KNN 0.1778 / 결정 트리 0.1557 / 무작위 0.0951 |
 | `leak_check.py` | Train에서 열 하나만 쓴 Recall@10% 최고값 `M_STR` **0.2323** |
+| `overfit_tree_depth.py` | 결정 트리 Valid Recall@10% 최고: 깊이 4 **0.2446** (Train 0.2364), 제한 없음 0.1557 (Train 0.3898) |
+| `threshold_shift.py` | 로지스틱 회귀 상담 20%: 재현율 **0.4450**, 정밀도 **0.5695** (926명 / 1,626명) |
+| `feature_importance.py` | 항목별로 섞었을 때 Valid Recall@10% 감소: 스트레스 **0.0799**, 수면 0.0050, 성적 0.0043, 흡연 0.0025, 음주 0.0015, 가정 상황 0.0004 |
 | `pipeline.py` | 입력 135열 → 전처리 후 **249열**, Train·Valid 남은 빈칸 0개, 남은 9999·8888 0개 |
 
 `random_state=42`로 고정되어 있어서 몇 번을 실행해도 같은 숫자가 나와야 합니다.
