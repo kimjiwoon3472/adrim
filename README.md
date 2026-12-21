@@ -9,7 +9,7 @@
 - **정답 열:** `M_SAD` — "최근 12개월 동안, 2주 내내 일상생활을 중단할 정도로 슬프거나 절망감을 느낀 적이 있었습니까?" (2 = 있다 → 위험군)
 - **한계:** 우울증 '진단'이 아니라 본인 응답을 바탕으로 한 '우울감 위험군' 선별입니다.
 
-자세한 내용: [주제 카드](docs/cards/주제_카드.md) · [데이터 카드](docs/cards/데이터_카드.md) · [AI 사용 기록](docs/ai_log.md)
+자세한 내용: [주제 카드](docs/cards/주제_카드.md) · [데이터 카드](docs/cards/데이터_카드.md) · [사람 규칙](docs/cards/사람_규칙.md) · [AI 사용 기록](docs/ai_log.md)
 
 ## 폴더 구조
 
@@ -22,13 +22,16 @@ ADRIM/
 │   ├── drop_columns.py        # 1단계: 쓰면 안 되는 열 11개 제거
 │   ├── split_data.py          # 2단계: Train/Valid/Test 70/15/15 층화 분할
 │   └── pipeline.py            # 전처리 Pipeline (빈칸·9999·8888·수면 시각 처리)
+├── models/
+│   └── compare_models.py      # 3차시: 기준선 2개 + 모델 5개를 Valid로 채점
+├── scoreboard.csv             # 모델 순위표 (Recall@10%)
 ├── graphs/
 │   ├── eda_graphs.py          # 3단계: 탐색 그래프 2개 그리기
 │   ├── eda1_target_ratio.png
 │   └── eda2_stress_vs_risk.png
 ├── docs/
 │   ├── ai_log.md              # AI 요청·예상·결과 기록
-│   └── cards/                 # 주제 카드, 데이터 카드
+│   └── cards/                 # 주제 카드, 데이터 카드, 사람 규칙
 └── data/                      # ⚠️ GitHub에 없음 (.gitignore) - 아래 '데이터 준비' 참고
 ```
 
@@ -41,6 +44,7 @@ ADRIM/
 | pandas | 3.1.1 |
 | scikit-learn | 1.9.1 |
 | matplotlib | 3.11.2 |
+| xgboost | 3.2.0 |
 
 라이브러리는 한 번에 설치할 수 있습니다.
 
@@ -81,6 +85,10 @@ python3 graphs/eda_graphs.py
 python3 preprocessing/pipeline.py
 ```
 
+```bash
+python3 models/compare_models.py
+```
+
 `pipeline.py`는 파일을 만들지 않고, Train으로 전처리기를 학습한 뒤 Valid에 적용해서 검사만 합니다. 모델 코드에서 가져다 씁니다.
 
 ## 실행하면 나와야 하는 숫자 (재현 확인용)
@@ -90,6 +98,7 @@ python3 preprocessing/pipeline.py
 | `drop_columns.py` | 원본 54,170행 × 147열 → **54,170행 × 136열** |
 | `split_data.py` | Train **37,918명** / Valid **8,126명** / Test **8,126명**, 위험군 비율 25.66% / 25.61% / 25.60% |
 | `eda_graphs.py` | Train 위험군 **9,728명 (25.7%)**, 스트레스 단계별 위험군 비율 6.9% / 8.1% / 16.5% / 35.7% / 59.7% |
+| `compare_models.py` | Valid Recall@10%: 로지스틱 회귀 **0.2633** / 랜덤 포레스트 0.2480 / XGBoost 0.2480 / 사람 규칙 0.2326 / KNN 0.1778 / 결정 트리 0.1557 / 무작위 0.0951 |
 | `pipeline.py` | 입력 135열 → 전처리 후 **249열**, Train·Valid 남은 빈칸 0개, 남은 9999·8888 0개 |
 
 `random_state=42`로 고정되어 있어서 몇 번을 실행해도 같은 숫자가 나와야 합니다.
@@ -106,7 +115,7 @@ python3 preprocessing/pipeline.py
 |---|---|---|
 | 1차시 | 문제 정의 (주제 카드, CLAUDE.md) | ✅ |
 | 2차시 | 열 제거, 데이터 분할, 탐색 그래프 2개, 전처리 Pipeline, 데이터 카드 | ✅ |
-| 3차시 | 기준선 2개 + 모델 4개 이상 비교 (`scoreboard.csv`) | ⬜ |
+| 3차시 | 기준선 2개 + 모델 5개 비교 (`scoreboard.csv`) | ✅ |
 | 4차시 | 과적합 실험, 지표·임계값, 특성 중요도 | ⬜ |
 | 5차시 | 최종 판정 (Test 1회), 보고서 초안 | ⬜ |
 | 6차시 | 교차 재현, 발표 | ⬜ |
