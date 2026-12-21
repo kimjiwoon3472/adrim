@@ -4,7 +4,7 @@
 #   python3 models/compare_models.py
 #
 # 입력: data/train.csv (학습용), data/valid.csv (채점용)
-# 출력: scoreboard.csv (ADRIM 폴더 맨 위)
+# 출력: docs/scoreboard.csv
 #
 # ※ test.csv 는 읽지 않습니다. ('최종 판정' 때 한 번만 사용)
 #
@@ -159,8 +159,8 @@ if __name__ == "__main__":
     board["Precision@10%"] = board["Precision@10%"].round(4)
     board["채점 데이터"] = "Valid"
     board["실행 시각"] = datetime.now().strftime("%Y-%m-%d %H:%M")
-    board.to_csv(BASE / "scoreboard.csv", index=False, encoding="utf-8-sig")
+    board.to_csv(BASE / "docs" / "scoreboard.csv", index=False, encoding="utf-8-sig")
 
     print()
     print(board[["순위", "이름", "구분", "Recall@10%", "Precision@10%", "찾은위험군", "상담인원"]].to_string(index=False))
-    print(f"\n저장: {BASE / 'scoreboard.csv'}")
+    print(f"\n저장: {BASE / 'docs' / 'scoreboard.csv'}")

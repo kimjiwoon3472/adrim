@@ -27,15 +27,20 @@ ADRIM/
 │   ├── compare_models.py      # 3차시: 기준선 2개 + 모델 5개를 Valid로 채점
 │   ├── overfit_tree_depth.py  # 4차시: 결정 트리 깊이별 과적합 실험
 │   ├── threshold_shift.py     # 4차시: 상담 인원(5~30%)별 재현율·정밀도
-│   └── feature_importance.py  # 4차시: 최종 모델(로지스틱 회귀) 특성 중요도
-├── scoreboard.csv             # 모델 순위표 (Recall@10%)
+│   ├── feature_importance.py  # 4차시: 최종 모델(로지스틱 회귀) 특성 중요도
+│   ├── final_test.py          # 5차시: 최종 모델을 Test로 1회 채점 + 혼동행렬
+│   └── report_table.py        # 5차시: 순위표에 F1·AUC 추가 + 순위표 막대그래프
 ├── graphs/
 │   ├── eda_graphs.py          # 3단계: 탐색 그래프 2개 그리기
 │   ├── eda1_target_ratio.png
 │   ├── eda2_stress_vs_risk.png
-│   └── overfit_tree_depth.png # 과적합 그래프
+│   ├── overfit_tree_depth.png # 과적합 그래프
+│   ├── confusion_matrix_test.png # Test 혼동행렬
+│   └── scoreboard_bar.png     # 순위표 막대그래프
 ├── docs/
 │   ├── ai_log.md              # AI 요청·예상·결과 기록
+│   ├── scoreboard.csv         # 모델 순위표 (Valid 7줄 + Test 최종 1줄)
+│   ├── report_draft.md        # 보고서 초안 (Google Docs 양식 순서)
 │   └── cards/                 # 주제 카드, 데이터 카드, 사람 규칙, 최종 모델
 └── data/                      # ⚠️ GitHub에 없음 (.gitignore) - 아래 '데이터 준비' 참고
 ```
@@ -112,6 +117,16 @@ python3 models/feature_importance.py
 
 `feature_importance.py`는 값을 여러 번 섞어 보느라 약 2분 걸립니다.
 
+```bash
+python3 models/final_test.py
+```
+
+`final_test.py`는 `data/test.csv`를 읽는 유일한 코드입니다. 5차시 최종 판정에서 한 번만 실행했습니다.
+
+```bash
+python3 models/report_table.py
+```
+
 `pipeline.py`는 파일을 만들지 않고, Train으로 전처리기를 학습한 뒤 Valid에 적용해서 검사만 합니다. 모델 코드에서 가져다 씁니다.
 
 ## 실행하면 나와야 하는 숫자 (재현 확인용)
@@ -126,6 +141,8 @@ python3 models/feature_importance.py
 | `overfit_tree_depth.py` | 결정 트리 Valid Recall@10% 최고: 깊이 4 **0.2446** (Train 0.2364), 제한 없음 0.1557 (Train 0.3898) |
 | `threshold_shift.py` | 로지스틱 회귀 상담 20%: 재현율 **0.4450**, 정밀도 **0.5695** (926명 / 1,626명) |
 | `feature_importance.py` | 항목별로 섞었을 때 Valid Recall@10% 감소: 스트레스 **0.0799**, 수면 0.0050, 성적 0.0043, 흡연 0.0025, 음주 0.0015, 가정 상황 0.0004 |
+| `final_test.py` | Test Recall@10% **0.2630** (547명 / 2,080명), Precision@10% 0.6728 |
+| `report_table.py` | 로지스틱 회귀 Valid F1@10% **0.3787**, AUC **0.7708** |
 | `pipeline.py` | 입력 135열 → 전처리 후 **249열**, Train·Valid 남은 빈칸 0개, 남은 9999·8888 0개 |
 
 `random_state=42`로 고정되어 있어서 몇 번을 실행해도 같은 숫자가 나와야 합니다.
